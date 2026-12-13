@@ -42,9 +42,10 @@ public class v12SlimeWorldDeSerializer implements com.infernalsuite.asp.serializ
     public SlimeWorld deserializeWorld(byte version, @Nullable SlimeLoader loader, String worldName, DataInputStream dataStream, SlimePropertyMap propertyMap, boolean readOnly) throws IOException, CorruptedWorldException, NewerFormatException {
         int worldVersion = dataStream.readInt();
 
-        DataInputStream chunkBytes = SlimeWorldDeserializerHelper.openCompressedStream(dataStream);
-        Long2ObjectMap<SlimeChunk> chunks = readChunks(propertyMap, chunkBytes);
-        chunkBytes.close();
+        Long2ObjectMap<SlimeChunk> chunks;
+        try (DataInputStream chunkBytes = SlimeWorldDeserializerHelper.openCompressedStream(dataStream)) {
+            chunks = readChunks(propertyMap, chunkBytes);
+        }
 
         CompoundBinaryTag extraTag = SlimeWorldDeserializerHelper.readCompressedCompound(dataStream);
 

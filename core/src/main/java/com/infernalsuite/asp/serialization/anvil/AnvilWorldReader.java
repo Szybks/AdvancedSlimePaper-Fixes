@@ -239,8 +239,10 @@ public class AnvilWorldReader implements com.infernalsuite.asp.serialization.Sli
                 int compressionScheme = headerStream.readByte();
 
                 DataInputStream chunkStream = new DataInputStream(new ByteArrayInputStream(regionByteArray, entry.offset() + 5, chunkSize));
-                InputStream decompressorStream = compressionScheme == 1 ? new GZIPInputStream(chunkStream) : new InflaterInputStream(chunkStream);
-                CompoundBinaryTag tag = BinaryTagIO.unlimitedReader().read(decompressorStream);
+                CompoundBinaryTag tag;
+                try (InputStream decompressorStream = compressionScheme == 1 ? new GZIPInputStream(chunkStream) : new InflaterInputStream(chunkStream)) {
+                    tag = BinaryTagIO.unlimitedReader().read(decompressorStream);
+                }
 
                 readEntityChunk(tag, version, chunkMap);
             } catch (IOException ex) {
@@ -276,8 +278,10 @@ public class AnvilWorldReader implements com.infernalsuite.asp.serialization.Sli
                 int compressionScheme = headerStream.readByte();
 
                 DataInputStream chunkStream = new DataInputStream(new ByteArrayInputStream(regionByteArray, entry.offset() + 5, chunkSize));
-                InputStream decompressorStream = compressionScheme == 1 ? new GZIPInputStream(chunkStream) : new InflaterInputStream(chunkStream);
-                CompoundBinaryTag tag = BinaryTagIO.unlimitedReader().read(decompressorStream);
+                CompoundBinaryTag tag;
+                try (InputStream decompressorStream = compressionScheme == 1 ? new GZIPInputStream(chunkStream) : new InflaterInputStream(chunkStream)) {
+                    tag = BinaryTagIO.unlimitedReader().read(decompressorStream);
+                }
 
                 if(slimeDataConverter != null) {
                     tag = slimeDataConverter.convertChunk(tag, slimeDataConverter.getServerVersion());

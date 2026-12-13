@@ -39,9 +39,10 @@ public class v13SlimeWorldDeSerializer implements com.infernalsuite.asp.serializ
         int worldVersion = dataStream.readInt();
         byte additionalWorldData = dataStream.readByte();
 
-        DataInputStream chunkBytes = SlimeWorldDeserializerHelper.openCompressedStream(dataStream);
-        Long2ObjectMap<SlimeChunk> chunks = readChunks(propertyMap, additionalWorldData, chunkBytes);
-        chunkBytes.close();
+        Long2ObjectMap<SlimeChunk> chunks;
+        try (DataInputStream chunkBytes = SlimeWorldDeserializerHelper.openCompressedStream(dataStream)) {
+            chunks = readChunks(propertyMap, additionalWorldData, chunkBytes);
+        }
 
         CompoundBinaryTag extraTag = SlimeWorldDeserializerHelper.readCompressedCompound(dataStream);
 

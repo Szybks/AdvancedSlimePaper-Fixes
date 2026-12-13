@@ -176,19 +176,16 @@ public class SlimeSerializer {
 
     private static void writeCompressed(DataOutputStream out, ThrowingConsumer<DataOutputStream> writer) throws Exception {
         ByteArrayOutputStream compressedOut = new ByteArrayOutputStream();
-        ZstdOutputStream zstd = new ZstdOutputStream(compressedOut);
-        DataOutputStream dataOut = new DataOutputStream(zstd);
-
-        // write uncompressed data into zstd stream
-        writer.accept(dataOut);
-
-        dataOut.flush();
-        zstd.close();
+        int uncompressedSize;
+        try (DataOutputStream dataOut = new DataOutputStream(new ZstdOutputStream(compressedOut))) {
+            writer.accept(dataOut);
+            uncompressedSize = dataOut.size();
+        }
 
         byte[] compressed = compressedOut.toByteArray();
 
         out.writeInt(compressed.length);
-        out.writeInt(dataOut.size());
+        out.writeInt(uncompressedSize);
         out.write(compressed);
     }
 

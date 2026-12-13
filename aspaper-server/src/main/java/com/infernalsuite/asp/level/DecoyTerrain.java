@@ -68,7 +68,7 @@ public final class DecoyTerrain {
                 existing = sections[variant];
                 if (existing == null) {
                     var rock = variant == 1 ? Blocks.DEEPSLATE : Blocks.STONE;
-                    var states = new PalettedContainer<>(rock.defaultBlockState(), factory.blockStatesStrategy());
+                    var states = new PalettedContainer<>(rock.defaultBlockState(), factory.blockStatesStrategy(), null);
                     for (int value : blocks) {
                         int pos = value >>> 16;
                         states.getAndSetUnchecked(pos & 15, pos >> 8, (pos >> 4) & 15, palette[value & 0xffff]);

@@ -272,38 +272,36 @@ public class SlimeLevelInstance extends ServerLevel {
     }
 
     public void deleteTempFiles() {
-        WORLD_SAVER_SERVICE.execute(() -> {
-            Path path = CUSTOM_LEVEL_STORAGE_ACCESS.getDimensionPath(this.dimension());
-            try {
-                // We do this manually and not use the deleteLevel function as it would cause a level deleted message
-                // to appear in the log which might be confusing for our users
-                Files.walkFileTree(path, new SimpleFileVisitor<>() {
-                    @Override
-                    public @NotNull FileVisitResult visitFile(Path file, @NotNull BasicFileAttributes attrs) throws IOException {
-                        if (!file.equals(path)) {
-                            Files.deleteIfExists(file);
-                        }
+        Path path = CUSTOM_LEVEL_STORAGE_ACCESS.getDimensionPath(this.dimension());
+        WORLD_SAVER_SERVICE.execute(() -> deleteTempDirectory(path));
+    }
 
+    private static void deleteTempDirectory(Path path) {
+        try {
+            // We do this manually and not use the deleteLevel function as it would cause a level deleted message
+            // to appear in the log which might be confusing for our users
+            Files.walkFileTree(path, new SimpleFileVisitor<>() {
+                @Override
+                public @NotNull FileVisitResult visitFile(Path file, @NotNull BasicFileAttributes attrs) throws IOException {
+                    if (!file.equals(path)) {
+                        Files.deleteIfExists(file);
+                    }
+
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public @NotNull FileVisitResult postVisitDirectory(Path dir, @javax.annotation.Nullable IOException exception) throws IOException {
+                    if (exception != null) {
+                        throw exception;
+                    } else {
+                        Files.deleteIfExists(dir);
                         return FileVisitResult.CONTINUE;
                     }
-
-                    @Override
-                    public @NotNull FileVisitResult postVisitDirectory(Path dir, @javax.annotation.Nullable IOException exception) throws IOException {
-                        if (exception != null) {
-                            throw exception;
-                        } else {
-                            if (dir.equals(CUSTOM_LEVEL_STORAGE_ACCESS.getDimensionPath(dimension()))) {
-                                Files.deleteIfExists(path);
-                            }
-
-                            Files.deleteIfExists(dir);
-                            return FileVisitResult.CONTINUE;
-                        }
-                    }
-                });
-            } catch (IOException e) {
-                LOGGER.warn("Unable to delete temp level directory" , e);
-            }
-        });
+                }
+            });
+        } catch (IOException e) {
+            LOGGER.warn("Unable to delete temp level directory" , e);
+        }
     }
 }
