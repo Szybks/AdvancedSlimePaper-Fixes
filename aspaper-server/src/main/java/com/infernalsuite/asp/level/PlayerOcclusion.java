@@ -323,9 +323,14 @@ public final class PlayerOcclusion {
         spent = 0;
         long start = System.nanoTime();
         if (METRICS) peakBacklog = Math.max(peakBacklog, pending.size());
+        // The FIFO also owns both players. Sweep it even when geometry checks are
+        // suspended, keeping only the current pair for each key in its original order.
+        if (tick % 20 == 0) {
+            pairs.values().removeIf(pair -> isStalePair(level, pair));
+            pending.removeIf(pair -> pairs.get(pair.key) != pair);
+        }
         double budgetScale = BomisuMsptGovernor.occlusionBudgetScale();
         if (budgetScale <= 0.0) {
-            if (tick % 20 == 0) pairs.values().removeIf(pair -> isStalePair(level, pair));
             if (METRICS) tickWorkNanos += System.nanoTime() - start;
             return;
         }
@@ -369,9 +374,6 @@ public final class PlayerOcclusion {
                 if (System.nanoTime() - start >= scaledBudgetNanos) break;
             }
         }
-        // The tracker stops visiting disconnected players and out-of-range/vanished pairs.
-        // Sweep entries too, including hidden pairs that were never added to seenBy.
-        if (tick % 20 == 0) pairs.values().removeIf(pair -> isStalePair(level, pair));
         if (METRICS) tickWorkNanos += System.nanoTime() - start;
     }
 
